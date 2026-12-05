@@ -2,22 +2,23 @@
 "use client";
 
 import { useEffect } from "react";
-import { AlertTriangle, LoaderCircle, X } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
+import Button from "@/components/common/Button";
 
 interface ConfirmModalProps {
-    isOpen: boolean;
+    open: boolean;
     title: string;
     description: string;
     confirmText?: string;
     cancelText?: string;
     variant?: "danger" | "primary";
     loading?: boolean;
-    onConfirm: () => void | Promise<void>;
+    onConfirm: () => void;
     onClose: () => void;
 }
 
 export default function ConfirmModal({
-    isOpen,
+    open,
     title,
     description,
     confirmText = "Confirm",
@@ -28,26 +29,26 @@ export default function ConfirmModal({
     onClose,
 }: ConfirmModalProps) {
     useEffect(() => {
-        if (!isOpen) return;
+        if (!open) return;
 
-        const handleEscape = (event: KeyboardEvent) => {
+        const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape" && !loading) {
                 onClose();
             }
         };
 
-        window.addEventListener("keydown", handleEscape);
+        window.addEventListener("keydown", handleKeyDown);
 
         return () => {
-            window.removeEventListener("keydown", handleEscape);
+            window.removeEventListener("keydown", handleKeyDown);
         };
-    }, [isOpen, loading, onClose]);
+    }, [open, loading, onClose]);
 
-    if (!isOpen) return null;
+    if (!open) return null;
 
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[3px]"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget && !loading) {
                     onClose();
@@ -59,65 +60,66 @@ export default function ConfirmModal({
                 aria-modal="true"
                 aria-labelledby="confirm-modal-title"
                 aria-describedby="confirm-modal-description"
-                className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+                className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
             >
-                <button
-                    type="button"
-                    onClick={onClose}
-                    disabled={loading}
-                    aria-label="Close modal"
-                    className="absolute right-4 top-4 rounded-full p-2 text-gray-500 hover:bg-gray-100 disabled:opacity-40"
-                >
-                    <X size={19} />
-                </button>
+                <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                        <div
+                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${variant === "danger"
+                                    ? "bg-red-50 text-red-600"
+                                    : "bg-[#f2f0e9] text-[#27382f]"
+                                }`}
+                        >
+                            <AlertTriangle size={21} />
+                        </div>
 
-                <div
-                    className={`mb-5 flex h-12 w-12 items-center justify-center rounded-full ${variant === "danger"
-                            ? "bg-red-50 text-red-600"
-                            : "bg-[#eee5d8] text-[#8d7654]"
-                        }`}
-                >
-                    <AlertTriangle size={23} />
-                </div>
+                        <div>
+                            <h2
+                                id="confirm-modal-title"
+                                className="text-lg font-semibold text-[#27382f]"
+                            >
+                                {title}
+                            </h2>
 
-                <h2
-                    id="confirm-modal-title"
-                    className="heading-font text-2xl text-[#27382f]"
-                >
-                    {title}
-                </h2>
+                            <p
+                                id="confirm-modal-description"
+                                className="mt-2 text-sm leading-6 text-[#77796f]"
+                            >
+                                {description}
+                            </p>
+                        </div>
+                    </div>
 
-                <p
-                    id="confirm-modal-description"
-                    className="mt-3 text-sm leading-6 text-[#777b73]"
-                >
-                    {description}
-                </p>
-
-                <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <button
                         type="button"
                         onClick={onClose}
                         disabled={loading}
-                        className="min-h-11 rounded-xl border border-[#e9e6df] px-5 text-sm font-medium text-[#27382f] hover:bg-gray-50"
+                        aria-label="Close modal"
+                        className="rounded-lg p-1 text-[#77796f] transition hover:bg-[#f2f0e9] disabled:opacity-50"
+                    >
+                        <X size={19} />
+                    </button>
+                </div>
+
+                <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={loading}
+                        onClick={onClose}
                     >
                         {cancelText}
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
                         type="button"
-                        onClick={() => void onConfirm()}
+                        variant={variant === "danger" ? "danger" : "primary"}
+                        loading={loading}
                         disabled={loading}
-                        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium text-white disabled:opacity-50 ${variant === "danger"
-                                ? "bg-[#c94c4c] hover:bg-[#a83e3e]"
-                                : "bg-[#27382f] hover:bg-[#1e2c24]"
-                            }`}
+                        onClick={onConfirm}
                     >
-                        {loading && (
-                            <LoaderCircle size={16} className="animate-spin" />
-                        )}
-                        {loading ? "Please wait..." : confirmText}
-                    </button>
+                        {confirmText}
+                    </Button>
                 </div>
             </div>
         </div>

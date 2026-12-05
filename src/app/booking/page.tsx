@@ -66,18 +66,30 @@ function BookingContent() {
     const discount = useMemo(() => {
         if (!pricing || !appliedCoupon) return 0;
 
-        const offer = DEMO_OFFERS.find(
-            (item) => item.code === appliedCoupon && item.active
+        const today = new Date().toISOString().slice(0, 10);
+
+        const offer = offerService.getAll().find(
+            (item) =>
+                item.code === appliedCoupon &&
+                item.active &&
+                item.validFrom <= today &&
+                item.validUntil >= today
         );
 
-        if (!offer || pricing.subtotal < offer.minimumBookingAmount) return 0;
+        if (!offer || pricing.subtotal < offer.minimumBookingAmount) {
+            return 0;
+        }
 
         const raw =
             offer.discountType === "percentage"
                 ? (pricing.subtotal * offer.discountValue) / 100
                 : offer.discountValue;
 
-        return Math.min(raw, offer.maximumDiscount ?? raw, pricing.subtotal);
+        return Math.min(
+            raw,
+            offer.maximumDiscount ?? raw,
+            pricing.subtotal
+        );
     }, [pricing, appliedCoupon]);
 
     const tax = pricing

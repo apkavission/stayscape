@@ -1,35 +1,56 @@
 
-import { ReactNode } from "react";
-import { Inbox } from "lucide-react";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { Search } from "lucide-react";
 
 interface EmptyStateProps {
+    icon?: ReactNode;
     title: string;
-    description?: string;
-    action?: ReactNode;
+    description: string;
+    actionLabel?: string;
+    actionHref?: string;
+    onAction?: () => void;
 }
 
 export default function EmptyState({
+    icon,
     title,
     description,
-    action,
+    actionLabel,
+    actionHref,
+    onAction,
 }: EmptyStateProps) {
     return (
-        <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#ded9cf] bg-white p-8 text-center">
-            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#eee5d8]">
-                <Inbox size={25} className="text-[#8d7654]" />
+        <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#dedbd2] bg-white px-6 py-12 text-center">
+            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#f2f0e9] text-[#bd9a68]">
+                {icon ?? <Search size={28} />}
             </div>
 
-            <h3 className="heading-font text-2xl text-[#27382f]">
+            <h3 className="heading-font text-2xl font-semibold text-[#27382f]">
                 {title}
             </h3>
 
-            {description && (
-                <p className="mt-2 max-w-sm text-sm leading-6 text-[#777b73]">
-                    {description}
-                </p>
-            )}
+            <p className="mt-3 max-w-md text-sm leading-7 text-[#77796f]">
+                {description}
+            </p>
 
-            {action && <div className="mt-6">{action}</div>}
+            {actionLabel &&
+                (actionHref ? (
+                    <Link
+                        href={actionHref}
+                        className="mt-6 inline-flex rounded-full bg-[#27382f] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#3a5144]"
+                    >
+                        {actionLabel}
+                    </Link>
+                ) : onAction ? (
+                    <button
+                        type="button"
+                        onClick={onAction}
+                        className="mt-6 inline-flex rounded-full bg-[#27382f] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#3a5144]"
+                    >
+                        {actionLabel}
+                    </button>
+                ) : null)}
         </div>
     );
 }

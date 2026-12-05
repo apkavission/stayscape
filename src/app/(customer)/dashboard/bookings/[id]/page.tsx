@@ -128,7 +128,7 @@ export default function BookingDetailPage() {
                         <Printer size={16} /> Print
                     </Button>
                     {canCancel && (
-                        <Button color="danger" variant="outline" onClick={() => setCancelOpen(true)}>
+                        <Button variant="danger" onClick={() => setCancelOpen(true)}>
                             <XCircle size={16} /> Cancel booking
                         </Button>
                     )}

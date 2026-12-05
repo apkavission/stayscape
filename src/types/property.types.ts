@@ -37,7 +37,7 @@ export interface Property {
     rating: number;
     reviewCount: number;
     pricePerNight: number;
-    amenities: Amenity[];
+    amenities: string[];
     roomTypes: RoomType[];
     featured: boolean;
     status: "active" | "inactive";
